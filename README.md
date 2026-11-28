@@ -1,0 +1,54 @@
+# Tessera
+
+**A printed compression top and leggings that turn a 30-second phone video into your body measurements.**
+
+*Tessera* is the Latin word for one tile in a mosaic. Every printed marker on the garment is a tile; together they give the shape of the body. (Working name. Check trademarks before using it publicly.)
+
+## The idea
+
+1. The customer puts on a snug top and leggings printed with hundreds of unique square markers.
+2. They film themselves turning around, or someone films them.
+3. Every marker the camera sees is a known point on the garment. Seen from several angles, those points become a 3D shape of the body.
+4. From the 3D shape we measure what a tailor would: chest, waist, hip, thigh, inseam, rise, arm length.
+5. Those measurements go into a size recommendation for any brand that publishes garment measurements.
+
+There's no electronics, no battery and nothing to charge. The print does all the work. (A stretch-sensor version was considered and parked, see `docs/roadmap.md`.)
+
+Zozo shipped something similar in 2018 (the Zozosuit) and dropped it. Accuracy and distribution cost were the problems, so they are what we test first.
+
+## What works today (spike 1)
+
+```
+pip install -r requirements.txt
+python scripts/demo.py      # renders print files + runs synthetic tests, output in outputs/
+python -m pytest -q         # 8 tests
+```
+
+| Piece | File | Status |
+|---|---|---|
+| Printable marker panels + manifest (which marker is where on the flat fabric) | `tessera/pattern.py` | Working. 900 unique markers across 4 panels |
+| Fake photos of a stretched, curved, tilted, blurry panel | `tessera/synthetic.py` | Working |
+| Marker detection + local fabric stretch | `tessera/detect.py` | Working: **100%** detected on a 120° torso wrap, **95%** on a 160° wrap with blur and 40% stretch; recovers a known 20% stretch exactly on a flat patch |
+| 3D ring of markers to tape-measure circumference | `tessera/measure.py` | Working: within 0.5% on test ellipses; ignores hollows the way a tape does |
+| Multi-view 3D reconstruction from video | — | Next (spike 3) |
+| Fitting the body model (Anny) | — | Later (spike 5) |
+
+## Docs
+
+- `docs/open-source.md`: what we can reuse, and the license traps (SMPL is non-commercial; Anny is Apache 2.0)
+- `docs/patterns.md`: marker pattern options, sizes, fabric and printing, scale
+- `docs/roadmap.md`: spikes with pass marks, and the 3D plan
+
+## Layout
+
+```
+tessera/      library code
+scripts/      runnable demos
+tests/        pytest
+docs/         design notes
+outputs/      generated files (git-ignored)
+```
+
+## License
+
+Not chosen yet; all rights reserved for now. Everything we depend on is permissive (Apache, BSD, MIT), so any license stays possible.
