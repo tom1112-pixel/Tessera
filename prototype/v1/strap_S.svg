@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80.0mm" height="440.0mm" viewBox="0 0 80.0 440.0">
+<text x="15" y="12" font-family="Arial" font-size="7" font-weight="bold">TESSERA v1  strap  size S</text>
+<text x="15" y="22" font-family="Arial" font-size="4.5">cut 2  |  fold lengthwise, sew, turn  |  attach top front to top back  |  seam allowance 6 mm included  |  greatest stretch runs left-right</text>
+<polygon points="15.00,45.00 65.00,45.00 65.00,425.00 15.00,425.00 15.00,45.00" fill="none" stroke="black" stroke-width="0.5"/>
+<polygon points="21.00,51.00 21.00,419.00 59.00,419.00 59.00,51.00 21.00,51.00" fill="none" stroke="#888" stroke-width="0.3" stroke-dasharray="3,2"/>
+<line x1="40.0" y1="85.0" x2="40.0" y2="385.0" stroke="#c33" stroke-width="0.4"/>
+<text x="42.0" y="235.0" font-family="Arial" font-size="4" fill="#c33" transform="rotate(-90 42.0 235.0)">grainline (lengthwise)</text>
+</svg>

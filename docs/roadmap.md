@@ -8,6 +8,7 @@ Each spike answers one question and ends with a number.
 | 2 | Does it work on real fabric? | Iron-on transfer on a compression top; 20 phone photos in normal room light | ≥ 85% detected | Next |
 | 3 | Can we get 3D points with metric scale from a phone video? | Wrap the printed fabric around a bucket or pipe with a known circumference; video while walking around it; bundle adjustment on marker corners; scale from a reference card | Circumference error ≤ 0.5 cm | |
 | 4 | Is it accurate on people? | 10 people. Each measured twice with a tape by the same person, then scanned twice | Waist and hip error ≤ 1 cm vs tape; repeat-scan spread ≤ 0.7 cm | |
+| 3b | Virtual end to end: dots on a known body, 8 rendered views, 3D, measurements | Software renderer + triangulation with known cameras | Within 1 cm | **Done: within 0.35 cm** (`scripts/virtual_prototype.py`) |
 | 5 | Can we fill in the rest of the body? | Fit Anny to the 3D markers; read off chest, waist, hip, thigh, inseam, rise, arm length | Same as 4, for every measurement | |
 | 6 | Do people actually get through it? | 10 non-team users, no help: put the suit on, film, get measurements | ≥ 8/10 finish in under 5 minutes | |
 

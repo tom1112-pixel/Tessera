@@ -8,6 +8,7 @@ the convex hull of the body, not into hollows, so we measure the hull of the loo
 
 from __future__ import annotations
 
+import cv2
 import numpy as np
 from scipy.spatial import ConvexHull
 
@@ -32,18 +33,49 @@ def project_to_plane(points: np.ndarray) -> np.ndarray:
     return np.stack([rel @ a, rel @ b], axis=1)
 
 
-def circumference(points_3d: np.ndarray, hull: bool = True) -> float:
-    """Tape-measure circumference of a ring of 3D points (same units as input)."""
+def circumference(points_3d: np.ndarray, hull: bool = True, smooth: bool = False) -> float:
+    """Tape-measure circumference of a ring of 3D points (same units as input).
+
+    hull=True: straight lines around the convex hull (bridges hollows, like a tape).
+    smooth=True: a closed smooth curve through the hull points. With sparse points
+    (e.g. 13 dots around a thigh) straight lines cut corners and read ~1% short; the
+    smooth curve fixes that.
+    """
     pts = np.asarray(points_3d, float)
     if len(pts) < 3:
         raise ValueError("need at least 3 points")
     flat = project_to_plane(pts)
+    if smooth:
+        from scipy.interpolate import splev, splprep
+
+        loop = flat[ConvexHull(flat).vertices]
+        closed = np.vstack([loop, loop[:1]])
+        tck, _ = splprep([closed[:, 0], closed[:, 1]], s=0, per=1)
+        xs, ys = splev(np.linspace(0, 1, 2000), tck)
+        curve = np.stack([xs, ys], 1)
+        return float(np.sum(np.linalg.norm(np.diff(curve, axis=0), axis=1)))
     if hull:
         loop = flat[ConvexHull(flat).vertices]
     else:  # follow the points in angular order around their centre
         ang = np.arctan2(flat[:, 1], flat[:, 0])
         loop = flat[np.argsort(ang)]
     return float(np.sum(np.linalg.norm(np.roll(loop, -1, axis=0) - loop, axis=1)))
+
+
+def circumference_partial(points_3d: np.ndarray) -> float:
+    """Circumference from a ring with a gap (e.g. inner thigh hidden between the legs).
+
+    Fits an ellipse to the visible points in their best-fit plane and returns its
+    perimeter. Body cross-sections at thigh, calf, upper arm are close to ellipses,
+    so this fills a gap far better than joining the visible dots.
+    """
+    flat = project_to_plane(np.asarray(points_3d, float)).astype(np.float32)
+    if len(flat) < 5:
+        raise ValueError("need at least 5 points to fit an ellipse")
+    (_, _), (d1, d2), _ = cv2.fitEllipse(flat * 1e4)  # scale up: fitEllipse prefers pixel-sized numbers
+    a, b = d1 / 2e4, d2 / 2e4
+    h = ((a - b) / (a + b)) ** 2
+    return float(np.pi * (a + b) * (1 + 3 * h / (10 + np.sqrt(4 - 3 * h))))
 
 
 def length(p: np.ndarray, q: np.ndarray) -> float:

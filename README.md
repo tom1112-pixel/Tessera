@@ -16,12 +16,21 @@ There's no electronics, no battery and nothing to charge. The print does all the
 
 Zozo shipped something similar in 2018 (the Zozosuit) and dropped it. Accuracy and distribution cost were the problems, so they are what we test first.
 
-## What works today (spike 1)
+## Prototype v1 (virtual) — see `docs/prototype-v1.md`
+
+A top and leg sleeves covered in colour dots, tested on a virtual size-M body photographed from 8 angles: **chest, waist, hip and thigh all measured within 0.2 cm, calf within 0.35 cm**, with 0 dots placed in the wrong spot. Sewing pattern pieces with the dots (S, M, L) come out as print-ready PDF, SVG and DXF.
+
+```
+python scripts/virtual_prototype.py           # render 8 views, decode, rebuild in 3D, measure (~3 min)
+python scripts/make_pattern_pieces.py --sizes S M L
+```
+
+## What works today
 
 ```
 pip install -r requirements.txt
 python scripts/demo.py      # renders print files + runs synthetic tests, output in outputs/
-python -m pytest -q         # 12 tests
+python -m pytest -q         # 19 tests (~1.5 min)
 python scripts/make_diy_sheets.py   # A4 sheets, ArUco version (280 x 40 mm markers, 42 pages)
 python scripts/make_dot_sheets.py   # A4 colour charts, colour-dot version (1,464 dots, 34 pages)  <- recommended for DIY
 python scripts/compare_patterns.py  # ArUco vs colour dots vs speckle on the same simulated photos
@@ -39,7 +48,7 @@ python scripts/compare_patterns.py  # ArUco vs colour dots vs speckle on the sam
 | Colour-dot pattern: unique 3x3 colour patches, detection + decoding with lighting correction | `tessera/dots.py` | Working: 100% of decoded dots correct, even at 3 m in dim warm light |
 | Random speckle pattern + SIFT matching | `tessera/speckle.py` | Working: 3,000–5,000 correct matches between frames |
 | 3D ring of markers to tape-measure circumference | `tessera/measure.py` | Working: within 0.5% on test ellipses; ignores hollows the way a tape does |
-| Multi-view 3D reconstruction from video | — | Next (spike 3) |
+| 3D body model, garment layout, renderer, multi-view triangulation | `tessera/body.py`, `garment.py`, `render.py`, `multiview.py` | Working on known cameras; estimating cameras from a real video is next (spike 3) |
 | Fitting the body model (Anny) | — | Later (spike 5) |
 
 ## Docs
@@ -47,6 +56,7 @@ python scripts/compare_patterns.py  # ArUco vs colour dots vs speckle on the sam
 - `docs/open-source.md`: what we can reuse, and the license traps (SMPL is non-commercial; Anny is Apache 2.0)
 - `docs/patterns.md`: marker pattern options, sizes, fabric and printing, scale
 - `docs/roadmap.md`: spikes with pass marks, and the 3D plan
+- `docs/prototype-v1.md`: the v1 garment, virtual test results, materials, sewing steps, and how to stand for a scan
 
 ## Layout
 
