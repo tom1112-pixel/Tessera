@@ -16,7 +16,7 @@ def stretch(img: np.ndarray, sx: float, sy: float) -> np.ndarray:
     return cv2.resize(img, None, fx=sx, fy=sy, interpolation=cv2.INTER_LINEAR)
 
 
-def wrap_cylinder(img: np.ndarray, wrap_deg: float = 120.0) -> np.ndarray:
+def wrap_cylinder(img: np.ndarray, wrap_deg: float = 120.0, border=(255, 255, 255)) -> np.ndarray:
     """View a flat panel wrapped around a vertical cylinder, seen from the front.
 
     wrap_deg = how much of the cylinder the panel covers. A torso front panel
@@ -32,10 +32,11 @@ def wrap_cylinder(img: np.ndarray, wrap_deg: float = 120.0) -> np.ndarray:
     src_x = (ang * radius + w / 2).astype(np.float32)
     map_x = np.tile(src_x, (h, 1))
     map_y = np.tile(np.arange(h, dtype=np.float32)[:, None], (1, out_w))
-    return cv2.remap(img, map_x, map_y, cv2.INTER_LINEAR, borderValue=255)
+    return cv2.remap(img, map_x, map_y, cv2.INTER_LINEAR, borderValue=border)
 
 
-def perspective(img: np.ndarray, tilt: float = 0.08, rng: np.random.Generator | None = None) -> np.ndarray:
+def perspective(img: np.ndarray, tilt: float = 0.08, rng: np.random.Generator | None = None,
+                border=(255, 255, 255)) -> np.ndarray:
     rng = rng or np.random.default_rng(0)
     h, w = img.shape[:2]
     src = np.float32([[0, 0], [w, 0], [w, h], [0, h]])
@@ -44,7 +45,7 @@ def perspective(img: np.ndarray, tilt: float = 0.08, rng: np.random.Generator | 
     dst -= dst.min(axis=0)
     size = tuple(np.ceil(dst.max(axis=0)).astype(int))
     m = cv2.getPerspectiveTransform(src, dst)
-    return cv2.warpPerspective(img, m, size, borderValue=255)
+    return cv2.warpPerspective(img, m, size, borderValue=border)
 
 
 def degrade(img: np.ndarray, blur: float = 1.0, noise: float = 6.0,
@@ -62,3 +63,22 @@ def fake_photo(panel: np.ndarray, sx: float = 1.25, sy: float = 1.05, wrap_deg: 
     img = wrap_cylinder(img, wrap_deg)
     img = perspective(img, tilt, rng)
     return degrade(img, blur, noise, rng)
+
+
+def coord_maps(h: int, w: int, px_per_mm: float, sx: float = 1.25, sy: float = 1.05,
+               wrap_deg: float = 120, tilt: float = 0.06, seed: int = 0) -> tuple[np.ndarray, np.ndarray]:
+    """Ground truth for fake_photo: for every output pixel, the panel position (mm) it shows.
+
+    Runs the same geometric steps with the same random draw, on images that hold
+    x_mm and y_mm instead of colours. Pixels showing no fabric get NaN.
+    """
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    out = []
+    for m in (xs / px_per_mm, ys / px_per_mm):
+        rng = np.random.default_rng(seed)
+        img = stretch(m, sx, sy)
+        img = wrap_cylinder(img, wrap_deg, border=-1)
+        img = perspective(img, tilt, rng, border=-1)
+        img[img < 0] = np.nan
+        out.append(img)
+    return out[0], out[1]
