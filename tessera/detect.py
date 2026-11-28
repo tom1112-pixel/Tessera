@@ -35,10 +35,10 @@ class Detection:
 
 def make_detector(dictionary: int = DEFAULT_DICT) -> cv2.aruco.ArucoDetector:
     params = cv2.aruco.DetectorParameters()
-    # Fabric curves and stretches: be a bit more tolerant than the defaults.
+    # Sub-pixel corners for accurate geometry. Otherwise OpenCV defaults: loosening
+    # polygonalApproxAccuracyRate / adaptiveThreshWinSizeMax was tested and gave false
+    # detections on large markers without helping on curved, blurry ones.
     params.cornerRefinementMethod = cv2.aruco.CORNER_REFINE_SUBPIX
-    params.polygonalApproxAccuracyRate = 0.05
-    params.adaptiveThreshWinSizeMax = 53
     return cv2.aruco.ArucoDetector(cv2.aruco.getPredefinedDictionary(dictionary), params)
 
 

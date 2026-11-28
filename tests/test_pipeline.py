@@ -79,3 +79,20 @@ def test_hull_ignores_a_hollow():
 def test_scale_from_height():
     pts = np.array([[0, 0, 0], [0, 2.0, 0], [0, 1.0, 0.3]])
     assert measure.scale_from_height(pts, vertical_axis=1, height_mm=1700) == pytest.approx(850)
+
+
+def test_diy_pages_hold_whole_markers_and_all_detect():
+    import importlib.util
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[1] / "scripts" / "make_diy_sheets.py"
+    spec_ = importlib.util.spec_from_file_location("diy", path)
+    diy = importlib.util.module_from_spec(spec_)
+    spec_.loader.exec_module(diy)
+    import cv2
+    panel = diy.DIY_GARMENT[2]  # a leg: tallest panel, most pages
+    _, recs = pattern.render_panel(panel, 0, dpi=20)
+    pages = diy.tile_panel(panel, recs, cv2.aruco.getPredefinedDictionary(pattern.DEFAULT_DICT))
+    found = []
+    for p in pages:
+        found += [d.id for d in detect.detect(p)]
+    assert sorted(found) == sorted(r.id for r in recs)  # each marker exactly once, none split

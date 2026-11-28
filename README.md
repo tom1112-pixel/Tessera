@@ -21,8 +21,11 @@ Zozo shipped something similar in 2018 (the Zozosuit) and dropped it. Accuracy a
 ```
 pip install -r requirements.txt
 python scripts/demo.py      # renders print files + runs synthetic tests, output in outputs/
-python -m pytest -q         # 8 tests
+python -m pytest -q         # 9 tests
+python scripts/make_diy_sheets.py   # A4 sheets for a hand-made garment (280 x 40 mm markers, 42 pages)
 ```
+
+**Making one by hand:** print the DIY sheets at 100% (check the 50 mm bar with a ruler). Then trace them through a thin white polyester top and leggings with a black fabric pen, or cut stencils for fabric paint, or print them on transfer paper and press each marker on separately. Each page edge falls in the gap between markers; line up neighbouring pages by their corner crosses.
 
 | Piece | File | Status |
 |---|---|---|
