@@ -34,8 +34,16 @@ class Part:
         return self.sections[0][0], self.sections[-1][0]
 
     def ab(self, z: float) -> tuple[float, float]:
-        zs, a_s, b_s = zip(*self.sections)
+        cols = list(zip(*self.sections))
+        zs, a_s, b_s = cols[0], cols[1], cols[2]
         return float(np.interp(z, zs, a_s)), float(np.interp(z, zs, b_s))
+
+    def cx_at(self, z: float) -> float:
+        """Centre x at height z. Sections may carry a 4th value (cx) for slanted tubes like arms."""
+        if len(self.sections[0]) == 4:
+            zs, cxs = [s[0] for s in self.sections], [s[3] for s in self.sections]
+            return float(np.interp(z, zs, cxs))
+        return self.cx
 
     def circumference(self, z: float) -> float:
         return ellipse_perimeter(*self.ab(z))
@@ -51,7 +59,7 @@ class Part:
         """Surface points and outward unit normals at angle(s) theta (radians, CCW from +x)."""
         a, b = self.ab(z)
         theta = np.atleast_1d(theta)
-        p = np.stack([self.cx + a * np.cos(theta), self.cy + b * np.sin(theta), np.full_like(theta, z)], 1)
+        p = np.stack([self.cx_at(z) + a * np.cos(theta), self.cy + b * np.sin(theta), np.full_like(theta, z)], 1)
         n = np.stack([b * np.cos(theta), a * np.sin(theta), np.zeros_like(theta)], 1)
         # tilt the normal for tapering tubes (radius changing with height)
         dz = 1e-3
